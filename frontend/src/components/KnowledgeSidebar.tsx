@@ -34,10 +34,10 @@ function KnowledgeBase() {
   const [error, setError] = useState<string | null>(null);
   const docs = useQuery({ queryKey: ["documents"], queryFn: listDocuments });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["documents"] });
-  const onError = (e: unknown) => setError(e instanceof ApiError ? e.message : "Upload failed");
+  const onError = (e: unknown) => setError(e instanceof ApiError ? e.message : "Request failed");
 
   const upload = useMutation({ mutationFn: uploadDocument, onSuccess: () => { setError(null); void refresh(); }, onError });
-  const remove = useMutation({ mutationFn: deleteDocument, onSuccess: () => void refresh(), onError });
+  const remove = useMutation({ mutationFn: deleteDocument, onSuccess: () => { setError(null); void refresh(); }, onError });
 
   const pick = (files: FileList | null) => {
     const file = files?.[0];
@@ -49,6 +49,7 @@ function KnowledgeBase() {
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
+    if (upload.isPending) return;
     pick(e.dataTransfer.files);
   };
 
