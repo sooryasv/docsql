@@ -155,9 +155,11 @@ def _apply_limit(root: exp.Select, max_rows: int) -> int:
     """Only the ROOT select's LIMIT bounds the result; subquery limits are irrelevant to the cap."""
     offset = root.args.get("offset")
     if offset is not None and not (
-        isinstance(offset.expression, exp.Literal) and not offset.expression.is_string
+        isinstance(offset.expression, exp.Literal)
+        and not offset.expression.is_string
+        and offset.expression.name.isdigit()
     ):
-        _block("OFFSET must be a literal number")
+        _block("OFFSET must be a literal integer")
     limit = root.args.get("limit")
     if limit is None:
         root.set("limit", exp.Limit(expression=exp.Literal.number(max_rows)))

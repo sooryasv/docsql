@@ -183,7 +183,6 @@ async def index_pages(
 
 
 async def upload_document(
-    session: AsyncSession,
     session_factory: async_sessionmaker[AsyncSession],
     provider: LLMProvider,
     settings: Settings,
@@ -193,17 +192,22 @@ async def upload_document(
     data = await read_upload(file)
     pages = await extract_pages(data, settings.pdf_parse_timeout_s)
     digest = hashlib.sha256(data).hexdigest()
-    existing = await session.scalar(
-        select(Document.id).where(Document.uploaded_by == user.id, Document.file_sha256 == digest)
-    )
-    if existing is not None:
-        raise DuplicateDocumentError()
-    owned = await session.scalar(
-        select(func.count()).select_from(Document).where(Document.uploaded_by == user.id)
-    )
-    if (owned or 0) >= settings.max_docs_per_user:
-        raise DocumentLimitError(f"Limit of {settings.max_docs_per_user} documents reached")
-    filename = (file.filename or "upload.pdf").rsplit("/", 1)[-1]
+    # Short-lived pre-check session: release DB connection BEFORE slow embedding HTTP calls.
+    async with session_factory() as session:
+        existing = await session.scalar(
+            select(Document.id).where(
+                Document.uploaded_by == user.id, Document.file_sha256 == digest
+            )
+        )
+        if existing is not None:
+            raise DuplicateDocumentError()
+        owned = await session.scalar(
+            select(func.count()).select_from(Document).where(Document.uploaded_by == user.id)
+        )
+        if (owned or 0) >= settings.max_docs_per_user:
+            raise DocumentLimitError(f"Limit of {settings.max_docs_per_user} documents reached")
+    raw_name = (file.filename or "upload.pdf").replace("\x00", "").replace("\\", "/")
+    filename = raw_name.rsplit("/", 1)[-1].strip() or "upload.pdf"
     title = (
         re.sub(r"\.pdf$", "", filename, flags=re.IGNORECASE).replace("_", " ").strip() or "Untitled"
     )

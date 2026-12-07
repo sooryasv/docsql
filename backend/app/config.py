@@ -7,6 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 EMBEDDING_DIM = 768
 DEV_JWT_SECRET = "dev-only-secret-change-me-dev-only-secret"
+INSECURE_JWT_SECRETS = frozenset(
+    {DEV_JWT_SECRET, "change-me-to-a-long-random-string-of-at-least-32-chars"}
+)
 
 
 class Settings(BaseSettings):
@@ -47,9 +50,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _reject_default_secret_when_secure(self) -> "Settings":
-        if self.cookie_secure and self.jwt_secret == DEV_JWT_SECRET:
+        if self.cookie_secure and self.jwt_secret in INSECURE_JWT_SECRETS:
             raise ValueError(
-                "JWT_SECRET must be changed from the dev default when COOKIE_SECURE=true"
+                "JWT_SECRET must be changed from placeholder defaults when COOKIE_SECURE=true"
             )
         return self
 

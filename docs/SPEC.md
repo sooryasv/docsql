@@ -263,7 +263,7 @@ Events: `stage {stage, detail}` (`routing | retrieving_docs | generating_sql | v
 
 ### 8.9 Quotas (`usage_service.py`) — atomic, no read-then-write race
 ```sql
-INSERT INTO public.usage_counters (scope, usage_date, used) VALUES (:scope, CURRENT_DATE, 1)
+INSERT INTO public.usage_counters (scope, usage_date, used) VALUES (:scope, (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, 1)
 ON CONFLICT (scope, usage_date) DO UPDATE SET used = usage_counters.used + 1
 WHERE usage_counters.used < :limit
 RETURNING used;      -- no row returned  ⇒  limit reached  ⇒  429

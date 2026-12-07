@@ -40,10 +40,11 @@ async def login(session: AsyncSession, payload: LoginRequest) -> User:
     user = (
         await session.execute(select(User).where(User.email == payload.email))
     ).scalar_one_or_none()
-    # Unknown email: still burn one argon2 verification so timing does not enumerate accounts.
-    stored = user.password_hash if user is not None else DUMMY_HASH
-    valid = await verify_password(payload.password, stored)
-    if user is None or not valid:
+    # Unknown or demo email: still burn one argon2 verification for timing parity.
+    if user is None or user.password_hash == UNUSABLE_HASH:
+        await verify_password(payload.password, DUMMY_HASH)
+        raise InvalidCredentialsError()
+    if not await verify_password(payload.password, user.password_hash):
         raise InvalidCredentialsError()
     return user
 

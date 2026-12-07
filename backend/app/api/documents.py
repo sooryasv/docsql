@@ -28,15 +28,12 @@ async def list_documents(session: Session, user: CurrentUser) -> list[DocumentOu
 @router.post("", status_code=201)
 async def upload_document(
     file: Annotated[UploadFile, File()],
-    session: Session,
     user: CurrentUser,
     db: Annotated[Database, Depends(get_db)],
     provider: Annotated[LLMProvider, Depends(get_provider)],
     settings: Annotated[Settings, Depends(get_settings_dep)],
 ) -> DocumentOut:
-    doc = await document_service.upload_document(
-        session, db.session_factory, provider, settings, user, file
-    )
+    doc = await document_service.upload_document(db.session_factory, provider, settings, user, file)
     return DocumentOut.model_validate(doc)
 
 

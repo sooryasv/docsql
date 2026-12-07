@@ -111,7 +111,7 @@ function AuthModal({ onClose }: { onClose: () => void }) {
       <Card className="w-full max-w-sm space-y-4 p-6">
         <div className="flex gap-2">
           {(["login", "register"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setMode(m)}
+            <button key={m} type="button" onClick={() => { setMode(m); setError(null); }}
               className={cn("flex-1 border-b-2 pb-2 text-sm font-medium", mode === m ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500")}>
               {m === "login" ? "Sign in" : "Create account"}
             </button>
@@ -130,8 +130,8 @@ function AuthModal({ onClose }: { onClose: () => void }) {
         <div className="space-y-2 border-t border-slate-200 pt-4">
           <p className="text-xs text-slate-500">No account? Try a demo user (no password needed).</p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="flex-1" onClick={() => auth.mutate(() => demoLogin("ANALYST"))}>Demo analyst</Button>
-            <Button variant="outline" size="sm" className="flex-1" onClick={() => auth.mutate(() => demoLogin("ADMIN"))}>Demo admin</Button>
+            <Button variant="outline" size="sm" className="flex-1" disabled={auth.isPending} onClick={() => auth.mutate(() => demoLogin("ANALYST"))}>Demo analyst</Button>
+            <Button variant="outline" size="sm" className="flex-1" disabled={auth.isPending} onClick={() => auth.mutate(() => demoLogin("ADMIN"))}>Demo admin</Button>
           </div>
         </div>
         <Button variant="ghost" size="sm" className="w-full" onClick={onClose}>Close</Button>

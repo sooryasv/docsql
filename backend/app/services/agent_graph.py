@@ -117,7 +117,13 @@ def _is_number(value: object) -> bool:
 
 
 def _chart_is_valid(spec: ChartSpec, columns: list[str], rows: list[list[object]]) -> bool:
-    if spec.x not in columns or any(y not in columns for y in spec.y) or not rows:
+    if (
+        spec.x not in columns
+        or spec.x in spec.y
+        or len(set(spec.y)) != len(spec.y)
+        or any(y not in columns for y in spec.y)
+        or not rows
+    ):
         return False
     for y in spec.y:
         values = [row[columns.index(y)] for row in rows if row[columns.index(y)] is not None]

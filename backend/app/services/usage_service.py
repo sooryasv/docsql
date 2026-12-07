@@ -16,13 +16,14 @@ log = structlog.get_logger()
 
 # Atomic: no read-then-write race. No row returned => the limit was reached.
 CONSUME_SQL = text(
-    "INSERT INTO public.usage_counters (scope, usage_date, used) VALUES (:scope, CURRENT_DATE, 1) "
+    "INSERT INTO public.usage_counters (scope, usage_date, used) "
+    "VALUES (:scope, (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, 1) "
     "ON CONFLICT (scope, usage_date) DO UPDATE SET used = usage_counters.used + 1 "
     "WHERE usage_counters.used < :limit RETURNING used"
 )
 USED_SQL = text(
     "SELECT COALESCE((SELECT used FROM public.usage_counters "
-    "WHERE scope = :scope AND usage_date = CURRENT_DATE), 0)"
+    "WHERE scope = :scope AND usage_date = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date), 0)"
 )
 
 

@@ -30,6 +30,14 @@ class RegisterRequest(StrictModel):
 
     _email = field_validator("email")(_clean_email)
 
+    @field_validator("full_name")
+    @classmethod
+    def _clean_name(cls, value: str) -> str:
+        cleaned = value.replace("\x00", "").strip()
+        if not cleaned:
+            raise ValueError("full_name cannot be blank")
+        return cleaned
+
 
 class LoginRequest(StrictModel):
     email: str
@@ -110,7 +118,10 @@ class QueryRequest(StrictModel):
     @field_validator("question")
     @classmethod
     def _strip(cls, value: str) -> str:
-        return value.replace("\x00", "").strip()
+        cleaned = value.replace("\x00", "").strip()
+        if len(cleaned) < 3:
+            raise ValueError("question must be at least 3 non-whitespace characters")
+        return cleaned
 
 
 class Citation(BaseModel):

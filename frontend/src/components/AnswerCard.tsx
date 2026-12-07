@@ -20,8 +20,14 @@ export function AnswerCard({ result, question }: { result: QueryResponse; questi
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {result.route && <Badge tone={ROUTE_TONE[result.route]}>{result.route}</Badge>}
         <span className="text-slate-500">{result.latency_ms} ms · {result.tokens_used} tokens</span>
-        {!result.sql_blocked && !result.refused && (result.citations.length > 0 || result.chart_spec !== null) && (
-          <Badge tone="green">Citations & chart verified</Badge>
+        {!result.sql_blocked && !result.refused && (result.citations.length > 0 || (result.chart_spec !== null && hasRows)) && (
+          <Badge tone="green">
+            {result.citations.length > 0 && result.chart_spec !== null && hasRows
+              ? "Citations & chart verified"
+              : result.citations.length > 0
+                ? "Citations verified"
+                : "Chart verified"}
+          </Badge>
         )}
       </div>
 

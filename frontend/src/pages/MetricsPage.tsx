@@ -27,6 +27,9 @@ export function MetricsPage({ me }: { me: Me | null }) {
       </div>
     );
   }
+  if (metrics.isError) {
+    return <p role="alert" className="p-8 text-center text-sm text-red-600">Could not load telemetry.</p>;
+  }
   const m = metrics.data;
   if (metrics.isLoading || !m) return <p className="p-8 text-center text-sm text-slate-500">Loading…</p>;
   const total = Math.max(1, Object.values(m.route_mix).reduce((a, b) => a + b, 0));
