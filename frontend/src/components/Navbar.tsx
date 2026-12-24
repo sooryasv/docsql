@@ -18,9 +18,10 @@ export function Navbar({ me, authOpen, onAuthOpen, onAuthClose }: Props) {
   const navigate = useNavigate();
   const signOut = useMutation({
     mutationFn: logout,
-    onSuccess: () => {
-      queryClient.clear();
+    onSuccess: async () => {
+      await queryClient.cancelQueries();
       queryClient.setQueryData(["me"], null);
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       navigate("/");
     },
   });

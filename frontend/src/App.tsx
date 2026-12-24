@@ -25,8 +25,9 @@ export default function App() {
   useEffect(() => {
     // Any 401 from a protected call: clear cached user data and open the login modal.
     setUnauthorizedHandler(() => {
-      queryClient.clear();
+      void queryClient.cancelQueries();
       queryClient.setQueryData(["me"], null);
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       setAuthOpen(true);
     });
   }, [queryClient]);
