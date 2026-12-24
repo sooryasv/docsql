@@ -49,10 +49,10 @@ Test Files  1 passed (1)
 
 ## 5. Production smoke verification (`https://docsql.sooryasv.me`)
 ```text
-$ curl [https://docsql.sooryasv.me/livez](https://docsql.sooryasv.me/livez)
+$ curl https://docsql.sooryasv.me/livez
 {"status":"ok"}
 
-$ curl [https://docsql.sooryasv.me/healthz](https://docsql.sooryasv.me/healthz)
+$ curl https://docsql.sooryasv.me/healthz
 {"status":"ok","checks":{"primary":"ok","pgvector":"0.8.7","readonly":"ok"}}
 ```
 

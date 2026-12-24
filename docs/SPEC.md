@@ -76,7 +76,7 @@ Cloudflare edge WAF) · WebSockets · i18n · dark-mode toggle.
 - **`.env.example`:**
   `DATABASE_URL, ANALYTICS_READONLY_DATABASE_URL, TEST_DATABASE_URL, TEST_ANALYTICS_READONLY_DATABASE_URL, JWT_SECRET, JWT_EXPIRE_MINUTES=60,
   COOKIE_SECURE=false, ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000, USE_NULL_POOL=false, ENABLE_DEMO_TOOLS=true,
-  RUN_SEED_ON_STARTUP=true, MOCK_LLM=true, GEMINI_API_KEY=, GEMINI_CHAT_MODEL=gemini-3.5-flash-lite, GEMINI_EMBED_MODEL=gemini-embedding-001,
+  RUN_SEED_ON_STARTUP=true, MOCK_LLM=true, GEMINI_API_KEY=, GEMINI_CHAT_MODEL=gemini-3.5-flash-lite, GEMINI_SQL_MODEL=, GEMINI_EMBED_MODEL=gemini-embedding-001,
   MIN_COSINE_SIMILARITY=0.50 (calibrated via live eval sweep), DAILY_QUERY_LIMIT=20, GLOBAL_DAILY_QUERY_LIMIT=200, MAX_DOCS_PER_USER=5,
   SQL_TIMEOUT_MS=3000, SQL_MAX_ROWS=100, LLM_TIMEOUT_S=20, EMBED_TIMEOUT_S=15, REQUEST_DEADLINE_S=45`
 
@@ -253,7 +253,7 @@ Deterministic verifier: drop cited IDs ∉ retrieved set; `chart_spec` kept only
 Numeric grounding of answer text is **not** attempted (out of scope for v1; stated as a known limitation).
 
 ### 8.7 LLM Provider (`llm_provider.py`, `mock_llm.py`)
-`Protocol LLMProvider{embed_documents, embed_query, route, generate_sql, synthesize}`. **Gemini:** `client.aio`, per-call `LLM_TIMEOUT_S`, ≤1 retry on 429/5xx with jittered backoff, then `LLMUnavailableError` (503). Embeddings: `output_dimensionality=768` **+ manual L2 normalization** (Gemini returns un-normalized vectors below 3072 dims), task types per §8.4; token usage recorded.
+`Protocol LLMProvider{embed_documents, embed_query, route, generate_sql, synthesize}`. **Gemini:** `client.aio`, per-call `LLM_TIMEOUT_S`, ≤2 retries on 429/5xx with exponential jittered backoff, then `LLMUnavailableError` (503). Embeddings: `output_dimensionality=768` **+ manual L2 normalization** (Gemini returns un-normalized vectors below 3072 dims), task types per §8.4; token usage recorded.
 **Mock:** deterministic hashed token-feature 768-dim L2-normalized embeddings (`embedding_model='mock-hash-768'`); `route/generate_sql/synthesize` return **scripted** outputs from a fixture keyed by question substring, with test hooks to inject: typo-SQL-then-fixed, security-violating SQL, fabricated citation IDs, oversized limits, hostile chunk text. Mock numbers are never published as quality metrics.
 
 ### 8.8 Stage-Progress SSE (`query_service.py`)
