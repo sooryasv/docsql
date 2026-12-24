@@ -113,7 +113,7 @@ infra           Dockerfile · docker-compose.yml · docker/init-roles.sql · .gi
 ## Verification & production engineering
 
 - **Automated gates:** `ruff` (lint + format), `mypy --strict`, **110 backend tests** against real PostgreSQL 16 + `pgvector` (never SQLite), **25/25** offline SQL guard check, ESLint, `tsc --noEmit`, **11 Vitest frontend tests**, and multi-stage Docker build (GitHub Actions CI: `backend`, `frontend`, `docker`).
-- **Cloud & serverless hardening:** Separate `/livez` (zero-DB liveness probe for AWS Lightsail so Neon scales to zero) vs. `/healthz` (deep readiness check on both pools + `pgvector >= 0.8.0`); `docsql_readonly` created via raw SQL (avoiding Neon Console superuser inheritance) and verified live against unauthorized reads/writes; Cloudflare Full (strict) TLS, Bot Fight Mode, and WAF rate limiting (`15 req / 10s` per IP on cost-bearing API routes).
+- **Cloud & serverless hardening:** Separate `/livez` (zero-DB liveness probe for AWS Lightsail so Neon scales to zero) vs. `/healthz` (deep readiness check on both pools + `pgvector >= 0.8.0`); `docsql_readonly` created via raw SQL (avoiding Neon Console superuser inheritance) and verified live against unauthorized reads/writes; Cloudflare Full (strict) TLS, Bot Fight Mode, and WAF rate limiting (`15 req / 10s` per IP on cost-bearing and auth API routes).
 - **Verified live:** End-to-end on desktop and mobile at [https://docsql.sooryasv.me](https://docsql.sooryasv.me).
 
 ## Known Limitations
@@ -131,6 +131,7 @@ infra           Dockerfile · docker-compose.yml · docker/init-roles.sql · .gi
 - Demo login is disabled for private enterprise deployments (`ENABLE_DEMO_TOOLS=false`). On the public portfolio demo
   (`docsql.sooryasv.me`), it is intentionally enabled for 1-click evaluation and bounded by four guardrails: atomic
   PostgreSQL per-user (`10/day`) and global (`80/day`) quotas, read-only admin telemetry (ADR-008), Cloudflare Bot Fight
-  Mode + edge WAF rate limiting (`15 req / 10s` per IP on `/api/v1/query`, `/api/v1/documents`, `/api/v1/auth/demo-login`),
+  Mode + edge WAF rate limiting (`15 req / 10s` per IP on `/api/v1/query`, `/api/v1/documents`, `/api/v1/auth/login`,
+  `/api/v1/auth/register`, `/api/v1/auth/demo-login`),
   and a free-tier Gemini API key ceiling.
 - Free-tier LLM limits and model retirements may require a model-ID change (`GEMINI_CHAT_MODEL` env var).

@@ -18,7 +18,7 @@
 
 ## Deployment topology (production)
 `Browser` → **Cloudflare** (Full strict TLS, Bot Fight Mode, WAF rate limit on `/api/v1/query`, `/api/v1/documents`,
-`/api/v1/auth/demo-login`) → **AWS Lightsail Containers** (`ap-southeast-1`, Micro 1 GB RAM, image pulled from private
+`/api/v1/auth/login`, `/api/v1/auth/register`, `/api/v1/auth/demo-login`) → **AWS Lightsail Containers** (`ap-southeast-1`, Micro 1 GB RAM, image pulled from private
 **Amazon ECR**, `/livez` health check) → **Neon Serverless PostgreSQL 16** (`ap-southeast-1`, `pgvector 0.8.7`, pooled
 PgBouncer endpoints with `USE_NULL_POOL=true` and SQL-created least-privilege `docsql_readonly` role) + **Gemini API**.
 

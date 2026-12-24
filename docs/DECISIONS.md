@@ -59,4 +59,4 @@ monitoring checks.
 `ENABLE_DEMO_TOOLS=false` for private deployments. **Why:** forcing signup blocks quick reviewer inspection, whereas unguarded
 demo endpoints risk API quota abuse. **Mitigation:** four layers—atomic PostgreSQL per-user (`10/day`) and global (`80/day`)
 quotas, read-only admin telemetry (ADR-008), Cloudflare Bot Fight Mode + WAF rate limit (`15 req / 10s` per IP on cost-bearing
-API paths), and a zero-spend free-tier Gemini API key ceiling.
+and auth API paths), and a zero-spend free-tier Gemini API key ceiling.

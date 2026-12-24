@@ -36,14 +36,15 @@ cd ../frontend && npm ci && npm run dev        # http://localhost:5173 (proxies 
 ## AWS Lightsail Containers + Cloudflare
 - Push the multi-stage Docker image to private **Amazon ECR** in the same region as Neon (e.g., `ap-southeast-1`) and grant Lightsail ECR pull access under the **Images** tab.
 - Set the Lightsail public endpoint **Health check path** to **`/livez`** (never `/healthz`), so Neon scales to zero during idle periods and stays within free compute hours.
-- Attach a Lightsail TLS certificate for your custom domain (`docsql.sooryasv.me`), proxy the `CNAME` through Cloudflare with SSL/TLS set to **Full (strict)**, enable **Bot Fight Mode**, and add a free WAF rate-limiting rule (`15 req / 10s` per IP on `/api/v1/query`, `/api/v1/documents`, `/api/v1/auth/demo-login`).
+- Attach a Lightsail TLS certificate for your custom domain (`docsql.sooryasv.me`), proxy the `CNAME` through Cloudflare with SSL/TLS set to **Full (strict)**, enable **Bot Fight Mode**, and add a free WAF rate-limiting rule (`15 req / 10s` per IP on `/api/v1/query`, `/api/v1/documents`, `/api/v1/auth/login`, `/api/v1/auth/register`, `/api/v1/auth/demo-login`).
 
 ## Gemini
-- `MOCK_LLM=false`, `GEMINI_API_KEY=...`. Chat model is `GEMINI_CHAT_MODEL`; embeddings are `gemini-embedding-001` at 768 dims
-  (L2-normalized in code). **Verify model IDs against Google's deprecations page before deploying**; changing the embedding
-  model re-indexes seed documents at next startup, and users' own documents must be re-uploaded (they are filtered out otherwise).
-- Free-tier rate limits apply; the provider retries once on 429/5xx. Per-user and global daily quotas are enforced only when
-  `MOCK_LLM=false`.
+- `MOCK_LLM=false`, `GEMINI_API_KEY=...`. Chat model is `GEMINI_CHAT_MODEL` (optional `GEMINI_SQL_MODEL` overrides SQL generation);
+  embeddings are `gemini-embedding-001` at 768 dims (L2-normalized in code). **Verify model IDs against Google's deprecations page
+  before deploying**; changing the embedding model re-indexes seed documents at next startup, and users' own documents must be
+  re-uploaded (they are filtered out otherwise).
+- Free-tier rate limits apply; the provider retries up to twice on 429/5xx with exponential jittered backoff. Per-user and global
+  daily quotas are enforced only when `MOCK_LLM=false`.
 
 ## Production checklist
 `ENABLE_DEMO_TOOLS=false` *(for private enterprise deployments; if `true` for a public portfolio demo, pair with low `DAILY_QUERY_LIMIT`/`GLOBAL_DAILY_QUERY_LIMIT`, Cloudflare edge rate limiting, and a free-tier/capped API key)* · `COOKIE_SECURE=true` · strong 64-hex `JWT_SECRET` · `ALLOWED_ORIGINS` set to exact origin(s) with no trailing slash or spaces · serve behind TLS · Lightsail health check on `/livez` · `MIN_COSINE_SIMILARITY=0.50` *(calibrated via `python -m evals.run_eval --sweep --delay 10`)*.
