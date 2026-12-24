@@ -23,22 +23,24 @@ export default function App() {
   const me = meQuery.data ?? null;
 
   useEffect(() => {
-    // Any 401 from a protected call: clear the session and open the login modal.
+    // Any 401 from a protected call: clear cached user data and open the login modal.
     setUnauthorizedHandler(() => {
+      queryClient.clear();
       queryClient.setQueryData(["me"], null);
       setAuthOpen(true);
     });
   }, [queryClient]);
 
   const open = () => setAuthOpen(true);
+  const userKey = me?.user.id ?? "anon";
   return (
     <>
       <Navbar me={me} authOpen={authOpen} onAuthOpen={open} onAuthClose={() => setAuthOpen(false)} />
       <main>
         <Routes>
-          <Route path="/" element={<WorkspacePage me={me} onAuthOpen={open} />} />
-          <Route path="/history" element={<HistoryPage me={me} onAuthOpen={open} />} />
-          <Route path="/metrics" element={<MetricsPage me={me} />} />
+          <Route path="/" element={<WorkspacePage key={userKey} me={me} onAuthOpen={open} />} />
+          <Route path="/history" element={<HistoryPage key={userKey} me={me} onAuthOpen={open} />} />
+          <Route path="/metrics" element={<MetricsPage key={userKey} me={me} />} />
         </Routes>
       </main>
     </>

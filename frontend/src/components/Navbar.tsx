@@ -111,15 +111,21 @@ function AuthModal({ onClose }: { onClose: () => void }) {
       <Card className="w-full max-w-sm space-y-4 p-6">
         <div className="flex gap-2">
           {(["login", "register"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => { setMode(m); setError(null); }}
+            <button key={m} type="button" onClick={() => {
+              if (m !== mode) {
+                setMode(m);
+                setForm({ email: "", password: "", full_name: "" });
+                setError(null);
+              }
+            }}
               className={cn("flex-1 border-b-2 pb-2 text-sm font-medium", mode === m ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500")}>
               {m === "login" ? "Sign in" : "Create account"}
             </button>
           ))}
         </div>
-        <form onSubmit={submit} className="space-y-3">
-          {mode === "register" && <input aria-label="Full name" placeholder="Full name" required {...field("full_name")} />}
-          <input aria-label="Email" type="email" placeholder="Email" required autoComplete="email" {...field("email")} />
+        <form key={mode} onSubmit={submit} className="space-y-3">
+          {mode === "register" && <input aria-label="Full name" placeholder="Full name" required autoComplete="name" {...field("full_name")} />}
+          <input aria-label="Email" type="email" placeholder="Email" required autoComplete={mode === "login" ? "email" : "off"} {...field("email")} />
           <input aria-label="Password" type="password" placeholder="Password (min 8 characters)" required minLength={8}
             autoComplete={mode === "login" ? "current-password" : "new-password"} {...field("password")} />
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
